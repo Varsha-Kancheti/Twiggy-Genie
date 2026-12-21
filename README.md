@@ -13,10 +13,11 @@ A food-ordering assistant with a React web client, FastAPI commerce service and 
    npm run build
    cd ..
    ```
-4. Optional: turn on Groq tool calling for requests not handled by the deterministic interpreter. Get a key from https://console.groq.com/keys and keep it private.
+4. Optional: turn on Groq-hosted OpenAI GPT-OSS tool calling for requests not handled by the deterministic interpreter. Get a key from https://console.groq.com/keys and keep it private.
    ```powershell
+   $env:AI_PROVIDER="groq"
    $env:GROQ_API_KEY="YOUR_REAL_GROQ_KEY"
-   $env:GROQ_MODEL="llama-3.3-70b-versatile"
+   $env:GROQ_MODEL="openai/gpt-oss-20b"
    ```
    Do not put the key in Git, frontend code, screenshots or chat. Model availability depends on your Groq account; change the model if needed. Without a key, the deterministic interpreter works without a paid model.
 5. Start the server:
@@ -89,7 +90,7 @@ If Git asks for identity, run `git config user.name "Your Name"` and `git config
 
 Deploy one container (frontend and backend same origin) on a Docker-compatible service such as Render:
 1. Create a new Web Service from your public GitHub repository, select Docker runtime.
-2. Add optional GROQ_API_KEY and GROQ_MODEL under environment settings. The Docker entrypoint sets MCP_URL to the container-local port automatically.
+2. Add AI_PROVIDER=groq, optional GROQ_API_KEY and GROQ_MODEL=openai/gpt-oss-20b under environment settings. The Docker entrypoint sets MCP_URL to the container-local port automatically.
 3. Deploy. Set TWIGGY_DB to a persistent writable disk path (e.g. /var/data/twiggy.sqlite3) if your hosting plan supports persistent disks. Otherwise all user/cart/order data may disappear on redeploy.
 4. Check HTTPS /api/health, website, and remote /mcp using Inspector or the included integration script. Keep one instance for SQLite. Do not expose a real payment/order fulfilment system: this is a simulator.
 5. Submit public GitHub URL and deployed HTTPS URL to the competition.
@@ -100,6 +101,7 @@ Docker local: `docker build -t twiggy-genie .` then `docker run --rm -p 8000:800
 With server running from a separate terminal:
 ```powershell
 .\.venv\Scripts\python.exe -m tests.unit
+.\.venv\Scripts\python.exe -m tests.model_adapter
 .\.venv\Scripts\python.exe -m tests.integration
 .\.venv\Scripts\python.exe evaluate.py --limit 40 --output eval_results.json
 ```
@@ -110,7 +112,7 @@ For hosted API: use `evaluate.py --base https://YOUR-SERVICE`. For integration t
 - ETA is prep time + Haversine distance / 25 km/h + 4 minutes overhead. Address coordinates are optional; otherwise city centroid is explicitly the estimate. No geocoder or actual rider routing.
 - Dataset's is_open flag is authoritative; open_hours is informational. Simulator derives status from elapsed time rather than writing each transition. Real food fulfilment and payments are not part of this challenge implementation.
 - Safety follows dataset allergen labels only; real kitchen cross-contact cannot be guaranteed. Diet and allergen filters are enforced again on every cart mutation and placement.
-- Groq-enabled language interpretation is optional; it was not tested live because no API key was available. Recognized requests run through deterministic intent parsing, and unknown ones can ask Groq to call the search tool. This is a hybrid agent, not a general autonomous LLM planner. Streaming events show live tool progress and final response (not LLM token-by-token).
+- Groq-hosted GPT-OSS language interpretation is optional. The adapter request/response contract was tested with mocked HTTP, not a live model key. OpenAI direct usage returned insufficient credits during local configuration. No live model success is claimed. Recognized requests run through deterministic intent parsing, and unknown ones can ask Groq to call the search tool. This is a hybrid agent, not a general autonomous LLM planner. Streaming events show live tool progress and final response (not LLM token-by-token).
 - Profile editing clears cart and confirmation state. Budget changes require explicit profile edit; large requests with low budgets ask for budget review. For arbitrary external MCP clients the confirmation ID alone does not prove human consent; Genie enforces explicit yes in code.
 - Voice input and output are included but not tested with a real microphone. Order updates use polling, not SSE push; group ordering and weather suggestions are not implemented.
 - Test token endpoint is intentionally public for competition scoring. It only creates fresh users; production should rate-limit it, add token expiry/revocation controls, and disable it when evaluation ends.
@@ -119,8 +121,21 @@ For hosted API: use `evaluate.py --base https://YOUR-SERVICE`. For integration t
 
 - Official intents: **36/40 passed (90.0%)**.
 - Detected constraint violations: **0**.
-- Average calls: 3.1; mean end-to-end latency: 94.38 ms.
+- Average calls: 3.1; mean end-to-end latency: 98.85 ms.
 - LLM tokens: 0; LLM cost: US$0 (no Groq key).
-- Integration suite: 8 passed; unit suite: 6 passed, as recorded in the included logs.
+- Integration suite: 8 passed; unit suite: 6 passed; mocked model-adapter tests: 4 passed. See included logs.
 - Failed intents: 15, 20, 29 and 34; exact chicken biryani in Delhi/Pune or qualifying desserts in Mumbai/Hyderabad were unavailable in open restaurants. No unsafe substitutions were made. The eval scores these as failures.
 - These numbers reflect local SDK client runs, not official hidden test results or a production benchmark.
+
+## Deployment verification and model diagnostics
+Verified public repository: https://github.com/Varsha-Kancheti/Twiggy-Genie
+Verified original deployment: https://twiggy-genie-2w7g.onrender.com
+Health: /api/health. MCP: /mcp. A remote smoke test issued a fresh eval token, fetched its profile, initialized MCP, listed all eight tools and called view_cart successfully. This does not establish live LLM access.
+
+Default model is OpenAI GPT-OSS 20B through Groq (AI_PROVIDER=groq); API usage is subject to provider limits. To use the hosted OpenAI API instead, set AI_PROVIDER=openai and OPENAI_API_KEY, then OPENAI_MODEL=gpt-5.4-mini. Direct OpenAI billing is separate. With no configured key, the rule-based agent stays functional. The /api/chat response includes llm_provider, llm_model, llm_status and llm_tokens. provider_http_401 means a provider authentication problem; provider_http_429 means quota/rate limiting; provider_unavailable means a request or response error. llm_status=ok with nonzero tokens is a genuine model response, regardless of whether it decided to call the search tool. No raw API errors or keys are returned.
+
+## Evaluator test access
+No personal or shared credentials are required. Use signup to create a disposable account (use a unique email and synthetic address), or create a fresh user with POST /api/eval/token as documented above. Public shared logins are intentionally avoided because the cart and order history would be shared. Keep private API keys out of all source files. See AI_USAGE.md for the assistance and verification log.
+
+## Hosting continuity
+The live link must remain accessible until January 31 under the competition rules. Free hosting may sleep and reset the SQLite filesystem. Use a single service instance with a persistent disk when available, and ensure any configured provider key remains valid through that date. The public health endpoint and fresh-token test are the simplest ways to check availability. No guarantee of future uptime is claimed.

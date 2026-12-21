@@ -1,5 +1,5 @@
 """Genie uses the remote MCP transport, including in offline evaluation mode."""
-import os,re,json,time
+import os,re,json,time,logging
 import httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
@@ -8,6 +8,7 @@ from . import commerce as c
 YES={"yes","confirm","yes please","place order","confirm order","haan","ha","yes, confirm","yes confirm"}
 NO={"no","cancel","not now","no thanks"}
 DESSERTS=["gulab jamun","rasmalai","fruit custard","chocolate brownie","peanut chikki"]
+LOG=logging.getLogger(__name__)
 
 def parse(text):
     t=text.lower().strip()
@@ -41,25 +42,51 @@ def parse(text):
     f["quantity"]=qty
     return f
 
-async def groq_search(text,profile,tools):
-    """Optional tool-calling interpretation for requests outside the deterministic grammar."""
-    key=os.getenv("GROQ_API_KEY")
+def model_config():
+    """Select a provider without ever sending its secret to the browser."""
+    provider=os.getenv("AI_PROVIDER","groq").strip().lower()
+    if provider=="groq":
+        return provider,os.getenv("GROQ_API_KEY"),os.getenv("GROQ_MODEL","openai/gpt-oss-20b"),"https://api.groq.com/openai/v1/chat/completions"
+    if provider=="openai":
+        return provider,os.getenv("OPENAI_API_KEY"),os.getenv("OPENAI_MODEL","gpt-5.4-mini"),"https://api.openai.com/v1/chat/completions"
+    return "offline",None,None,None
+
+async def llm_search(text,profile,tools,transport=None):
+    """Ask the configured model for a typed search call; never give it order tools."""
+    provider,key,model,url=model_config()
     if not key: return {},0
     tool=next(t for t in tools if t.name=="search_restaurants")
-    async with httpx.AsyncClient(timeout=25) as client:
-        r=await client.post("https://api.groq.com/openai/v1/chat/completions",headers={"Authorization":"Bearer "+key},json={
-            "model":os.getenv("GROQ_MODEL","llama-3.3-70b-versatile"),
-            "messages":[{"role":"system","content":"Extract safe food search filters using the tool. Do not change the profile. Ask for clarification if unclear. Never order or add items. Profile: "+json.dumps(profile)},{"role":"user","content":text}],
-            "tools":[{"type":"function","function":{"name":tool.name,"description":tool.description,"parameters":tool.inputSchema}}],"temperature":0})
+    # Minimize user data: exact address and coordinates are unnecessary.
+    safe_profile={k:profile[k] for k in ("diet","allergens","city","budget") if k in profile}
+    async with httpx.AsyncClient(timeout=20,transport=transport) as client:
+        payload={
+            "model":model,
+            "messages":[{"role":"system","content":"Extract safe food search filters using the tool. Do not change the profile. Ask for clarification if unclear. Never order or add items. Profile: "+json.dumps(safe_profile)},{"role":"user","content":text}],
+            "tools":[{"type":"function","function":{"name":tool.name,"description":tool.description,"parameters":tool.inputSchema}}],
+            "max_completion_tokens":1000,
+        }
+        r=await client.post(url,headers={"Authorization":"Bearer "+key},json=payload)
         r.raise_for_status(); data=r.json()
-    calls=data["choices"][0]["message"].get("tool_calls",[])
-    return (json.loads(calls[0]["function"]["arguments"]) if calls and calls[0]["function"]["name"]==tool.name else {}),data.get("usage",{}).get("total_tokens",0)
+    calls=data["choices"][0]["message"].get("tool_calls") or []
+    args=json.loads(calls[0]["function"]["arguments"]) if calls and calls[0]["function"]["name"]==tool.name else {}
+    if not isinstance(args,dict): args={}
+    # An untrusted model must not control user identity, order approval or arbitrary tools.
+    permitted={"query","cuisine","diet","veg","max_price","min_rating","max_eta","spice_level","max_spice","allergens","restaurant_id","quantity"}
+    clean={k:v for k,v in args.items() if k in permitted and v is not None}
+    for k in ("quantity","max_eta","spice_level","max_spice"):
+        if k in clean and (type(clean[k]) is not int or clean[k]<1): clean.pop(k)
+    if clean.get("quantity",1)>100: clean.pop("quantity")
+    if "allergens" in clean and (not isinstance(clean["allergens"],list) or not all(isinstance(x,str) for x in clean["allergens"])):
+        clean.pop("allergens")
+    usage=data.get("usage") or {}
+    return clean,int(usage.get("total_tokens") or 0)
 
 async def run(uid,token,text,emit=None,base_url=None):
     trace=[]; start=time.perf_counter(); tokens=0; state=c.chat_state(uid); p=c.profile(uid)
+    provider,key,model,_=model_config(); model_status="not_used" if key else "not_configured"
     async def finish(reply,kind="message",**extra):
         c.save_state(uid,state)
-        return {"reply":reply,"kind":kind,"trace":trace,"cart":c.view(uid),"latency_ms":round((time.perf_counter()-start)*1000,2),"llm_tokens":tokens,**extra}
+        return {"reply":reply,"kind":kind,"trace":trace,"cart":c.view(uid),"latency_ms":round((time.perf_counter()-start)*1000,2),"llm_tokens":tokens,"llm_provider":provider,"llm_model":model,"llm_status":model_status,**extra}
     async with httpx.AsyncClient(headers={"Authorization":"Bearer "+token},timeout=35,trust_env=False) as http:
       async with streamable_http_client((base_url or os.getenv("MCP_URL","http://127.0.0.1:8000/mcp")),http_client=http) as (read,write,_):
        async with ClientSession(read,write) as session:
@@ -127,13 +154,18 @@ async def run(uid,token,text,emit=None,base_url=None):
                 # Ask for explicit budget before attempting a large bulk order.
                 return await finish("That large order may exceed ₹2,000 and your saved budget. Please review and update your budget in Preferences, then repeat your request.","high_confirmation")
             if not any(k!="quantity" for k in filters):
-                if os.getenv("GROQ_API_KEY"):
+                if key:
                     try:
                         tools=(await session.list_tools()).tools
-                        model_filters,tokens=await groq_search(text,p,tools)
-                        permitted={"query","cuisine","diet","veg","max_price","min_rating","max_eta","spice_level","max_spice","allergens","restaurant_id","quantity"}
-                        filters.update({k:v for k,v in model_filters.items() if k in permitted and v is not None})
-                    except (httpx.HTTPError,ValueError,KeyError): pass
+                        model_filters,tokens=await llm_search(text,p,tools)
+                        model_status="ok"
+                        filters.update(model_filters)
+                    except httpx.HTTPStatusError as exc:
+                        model_status="provider_http_"+str(exc.response.status_code)
+                        LOG.warning("LLM provider returned HTTP %d; using safe deterministic fallback",exc.response.status_code)
+                    except (httpx.HTTPError,ValueError,KeyError,TypeError,IndexError) as exc:
+                        model_status="provider_unavailable"
+                        LOG.warning("LLM interpretation unavailable (%s); using safe deterministic fallback",type(exc).__name__)
                 if not any(k!="quantity" for k in filters) and not re.search(r"\b(lunch|dinner|breakfast|snack|meal)\b",t):
                     return await finish("What dish or cuisine would you prefer?","clarify")
             # Dessert cuisine in dataset is imperfect; require dessert name below.

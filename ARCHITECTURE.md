@@ -6,7 +6,7 @@ flowchart TD
   Web[React Genie] -->|authenticated SSE chat| API[FastAPI]
   External[External MCP client] -->|bearer token, /mcp| MCP[Official FastMCP Streamable HTTP]
   API --> Agent[Hybrid Genie orchestrator]
-  Agent -->|optional typed search tool interpretation| Groq[Groq]
+  Agent -->|optional typed search tool interpretation| Groq[Groq GPT-OSS or OpenAI]
   Agent -->|official MCP ClientSession| MCP
   MCP --> Service[Trusted commerce rules]
   API --> Service
@@ -25,10 +25,13 @@ Restaurant and dish records preserve official IDs; fields are loaded from the or
 - Model tool call is restricted to search interpretation. Genie executes tools over the actual remote MCP session; the model never gets an ordering tool or restaurant descriptions. The deterministic orchestrator alone handles placement.
 
 ## Agent decisions
-Known natural-language patterns become structured search parameters. For an unfamiliar request, Groq may provide a search tool call; unknown/ambiguous requests ask one clarifying question. “Make it two” without one cart item asks which dish. “Swap” performs a transactional replacement and inherits prior request diet/allergen/ETA constraints. Checkout creates preview; explicit yes places, except high-value orders need a second yes. User limits apply to cart mutation. Results from search are grounded in catalogue; no-match returns clarification/alternative, never invented data.
+Known natural-language patterns become structured search parameters. For an unfamiliar request, the configured GPT model may provide a search tool call; unknown/ambiguous requests ask one clarifying question. “Make it two” without one cart item asks which dish. “Swap” performs a transactional replacement and inherits prior request diet/allergen/ETA constraints. Checkout creates preview; explicit yes places, except high-value orders need a second yes. User limits apply to cart mutation. Results from search are grounded in catalogue; no-match returns clarification/alternative, never invented data.
 
 ## Simulator
 Status progresses PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED in 15-second steps (configurable via SIM_STEP_SECONDS). State is derived from immutable creation time, so no background thread is needed; cancellation is stored permanently and only allowed before preparing. Browser polls order history every four seconds.
 
 ## Engineering tradeoffs
 One Docker service simplifies same-origin auth and local MCP calls. SQLite suits a single-instance demo, not distributed deployments. Tokens are long-lived until rotation; production needs expiry, rate limits, monitoring, secrets management and more robust OAuth. Raw data includes injection text only in source files/seed table, not model-facing output. No real payments are processed.
+
+## Provider adapter
+AI_PROVIDER selects Groq (default GPT-OSS 20B) or direct OpenAI. The provider receives diet, allergens, city and budget, not the precise delivery address or coordinates. An unavailable provider falls back safely and records a non-secret diagnostic status. Mock HTTP tests exercise both provider contracts and failure handling. A real API-key test is still needed.
