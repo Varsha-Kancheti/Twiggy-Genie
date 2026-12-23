@@ -1,6 +1,7 @@
 """Genie uses the remote MCP transport, including in offline evaluation mode."""
 import os,re,json,time,logging
 import httpx
+from dotenv import load_dotenv
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from . import commerce as c
@@ -9,6 +10,7 @@ YES={"yes","confirm","yes please","place order","confirm order","haan","ha","yes
 NO={"no","cancel","not now","no thanks"}
 DESSERTS=["gulab jamun","rasmalai","fruit custard","chocolate brownie","peanut chikki"]
 LOG=logging.getLogger(__name__)
+load_dotenv()
 
 def parse(text):
     t=text.lower().strip()
@@ -116,7 +118,7 @@ async def run(uid,token,text,emit=None,base_url=None):
                 state.pop("pending",None)
                 return await finish("No order placed. Your cart is still available.")
             state.pop("pending",None)
-            if re.search(r"\b(track|status|cancel order)\b",t):
+            if re.search(r"\b(track|tracking|status|cancel)\b",t):
                 orders=c.history(uid); match=re.search(r"tg-[a-f0-9]+",t)
                 oid=match[0].upper()[:3]+match[0][3:] if match else (orders[0]["order_id"] if orders else None)
                 if not oid: return await finish("You have no order to track.","clarify")
@@ -200,4 +202,7 @@ async def run(uid,token,text,emit=None,base_url=None):
             return await make_preview()
         except c.RuleError as exc:
             state.pop("pending",None)
-            return await finish(str(exc),"rejected")
+            message = str(exc)
+            if "no longer be cancelled" in message.lower():
+                message = "Your order has already been delivered or is too far along to  cancel."
+            return await finish(message,"rejected")
