@@ -119,13 +119,21 @@ For hosted API: use `evaluate.py --base https://YOUR-SERVICE`. For integration t
 
 ## Measured results (local deterministic mode)
 
-- Official intents: **36/40 passed (90.0%)**.
+- Official sample intents tested: **25**.
+- Passed: **23/25 (92.0%)**.
+- Failed: **2** (intents 15 and 20).
 - Detected constraint violations: **0**.
-- Average calls: 3.1; mean end-to-end latency: 98.85 ms.
-- LLM tokens: 0; LLM cost: US$0 (no Groq key).
-- Integration suite: 8 passed; unit suite: 6 passed; mocked model-adapter tests: 4 passed. See included logs.
-- Failed intents: 15, 20, 29 and 34; exact chicken biryani in Delhi/Pune or qualifying desserts in Mumbai/Hyderabad were unavailable in open restaurants. No unsafe substitutions were made. The eval scores these as failures.
-- These numbers reflect local SDK client runs, not official hidden test results or a production benchmark.
+- Average tool calls: **3.12**.
+- Average end-to-end latency: **520.84 ms**.
+- LLM tokens reported by application telemetry: **0**.
+- Estimated LLM cost based on reported tokens: **US$0.00**. Provider billing was not independently verified.
+- Unit tests: **6 passed**.
+- Integration tests: **8 passed**.
+- Total unit and integration tests: **14 passed**.
+
+The two failed intents requested chicken biryani in Delhi and a dessert under ₹150 in Mumbai. The supplied dataset contains no matching dishes for these requests. The agent returned safe alternatives instead of inventing menu items or making unsafe substitutions.
+
+These results are from local testing against the supplied sample dataset. They are not official hidden-test results or a production benchmark.
 
 ## Deployment verification and model diagnostics
 Verified public repository: https://github.com/Varsha-Kancheti/Twiggy-Genie

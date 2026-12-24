@@ -52,4 +52,4 @@ def run(base,limit=40):
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--base',default='http://127.0.0.1:8000');p.add_argument('--limit',type=int,default=40);p.add_argument('--output',default='eval_results.json');args=p.parse_args()
     if not 1<=args.limit<=40: p.error('limit must be 1–40')
-    results=run(args.base,args.limit);Path(args.output).write_text(json.dumps(results,indent=2,ensure_ascii=False));print(json.dumps(results['summary'],indent=2))
+    results=run(args.base,args.limit);Path(args.output).write_text(json.dumps(results,indent=2,ensure_ascii=False),encoding='utf-8');print(json.dumps(results['summary'],indent=2))

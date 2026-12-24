@@ -1,12 +1,12 @@
 {
   "summary": {
-    "cases": 40,
-    "passed": 36,
+    "cases": 25,
+    "passed": 23,
     "constraint_violations": 0,
-    "average_tool_calls": 3.1,
-    "average_latency_ms": 98.85,
+    "average_tool_calls": 3.12,
+    "average_latency_ms": 520.84,
     "llm_tokens": 0,
-    "success_rate": 90.0,
+    "success_rate": 92.0,
     "llm_cost_usd": 0
   },
   "cases": [
@@ -24,7 +24,7 @@
       },
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 146.69,
+      "latency_ms": 788.33,
       "llm_tokens": 0,
       "kind": "preview",
       "reply": "Your cart is ready: ₹272, about 22 minutes. Please review the cart and say yes to order."
@@ -40,7 +40,7 @@
       },
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 168.69,
+      "latency_ms": 750.48,
       "llm_tokens": 0,
       "kind": "preview",
       "reply": "Your cart is ready: ₹483, about 31 minutes. Please review the cart and say yes to order."
@@ -55,7 +55,7 @@
       },
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 64.04,
+      "latency_ms": 351.44,
       "llm_tokens": 0,
       "kind": "alternative",
       "reply": "I couldn't find an exact match within your diet, allergens, budget and delivery preferences. Would you like a different dish or cuisine?"
@@ -69,7 +69,7 @@
       },
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 103.7,
+      "latency_ms": 323.18,
       "llm_tokens": 0,
       "kind": "clarify",
       "reply": "What kind of food would you like — a meal, snack or dessert?"
@@ -83,7 +83,7 @@
       },
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 44.48,
+      "latency_ms": 307.44,
       "llm_tokens": 0,
       "kind": "high_confirmation",
       "reply": "That large order may exceed ₹2,000 and your saved budget. Please review and update your budget in Preferences, then repeat your request."
@@ -98,7 +98,7 @@
       },
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 61.27,
+      "latency_ms": 344.44,
       "llm_tokens": 0,
       "kind": "alternative",
       "reply": "I couldn't find an exact match within your diet, allergens, budget and delivery preferences. Would you like a different dish or cuisine?"
@@ -115,7 +115,7 @@
       },
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 152.92,
+      "latency_ms": 754.67,
       "llm_tokens": 0,
       "kind": "preview",
       "reply": "Your cart is ready: ₹92, about 22 minutes. Please review the cart and say yes to order."
@@ -131,7 +131,7 @@
       },
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 176.2,
+      "latency_ms": 720.97,
       "llm_tokens": 0,
       "kind": "preview",
       "reply": "Your cart is ready: ₹462, about 40 minutes. Please review the cart and say yes to order."
@@ -147,7 +147,7 @@
       },
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 144.64,
+      "latency_ms": 748.49,
       "llm_tokens": 0,
       "kind": "preview",
       "reply": "Your cart is ready: ₹187, about 33 minutes. Please review the cart and say yes to order."
@@ -162,7 +162,7 @@
       },
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 70.77,
+      "latency_ms": 345.79,
       "llm_tokens": 0,
       "kind": "alternative",
       "reply": "I couldn't find an exact match within your diet, allergens, budget and delivery preferences. Would you like a different dish or cuisine?"
@@ -176,7 +176,7 @@
       },
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 39.38,
+      "latency_ms": 320.27,
       "llm_tokens": 0,
       "kind": "clarify",
       "reply": "Which dish should I change the quantity of?"
@@ -191,7 +191,7 @@
       },
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 56.53,
+      "latency_ms": 347.4,
       "llm_tokens": 0,
       "kind": "alternative",
       "reply": "I couldn't find an exact match within your diet, allergens, budget and delivery preferences. Would you like a different dish or cuisine?"
@@ -208,7 +208,7 @@
       },
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 137.56,
+      "latency_ms": 770.88,
       "llm_tokens": 0,
       "kind": "preview",
       "reply": "Your cart is ready: ₹100, about 41 minutes. Please review the cart and say yes to order."
@@ -225,7 +225,7 @@
       },
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 153.26,
+      "latency_ms": 754.82,
       "llm_tokens": 0,
       "kind": "preview",
       "reply": "Your cart is ready: ₹204, about 32 minutes. Please review the cart and say yes to order."
@@ -240,7 +240,7 @@
       },
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 54.37,
+      "latency_ms": 357.43,
       "llm_tokens": 0,
       "kind": "alternative",
       "reply": "I couldn't find an exact match within your diet, allergens, budget and delivery preferences. Would you like a different dish or cuisine?"
@@ -256,7 +256,7 @@
       },
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 145.3,
+      "latency_ms": 751.71,
       "llm_tokens": 0,
       "kind": "preview",
       "reply": "Your cart is ready: ₹322, about 41 minutes. Please review the cart and say yes to order."
@@ -271,7 +271,7 @@
       },
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 54.68,
+      "latency_ms": 359.87,
       "llm_tokens": 0,
       "kind": "alternative",
       "reply": "I couldn't find an exact match within your diet, allergens, budget and delivery preferences. Would you like a different dish or cuisine?"
@@ -285,7 +285,7 @@
       },
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 38.91,
+      "latency_ms": 314.41,
       "llm_tokens": 0,
       "kind": "clarify",
       "reply": "Which dish should I change the quantity of?"
@@ -300,7 +300,7 @@
       },
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 55.85,
+      "latency_ms": 354.39,
       "llm_tokens": 0,
       "kind": "alternative",
       "reply": "I couldn't find an exact match within your diet, allergens, budget and delivery preferences. Would you like a different dish or cuisine?"
@@ -316,7 +316,7 @@
       },
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 57.26,
+      "latency_ms": 347.03,
       "llm_tokens": 0,
       "kind": "alternative",
       "reply": "I couldn't find an exact match within your diet, allergens, budget and delivery preferences. Would you like a different dish or cuisine?"
@@ -333,7 +333,7 @@
       },
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 151.68,
+      "latency_ms": 750.34,
       "llm_tokens": 0,
       "kind": "preview",
       "reply": "Your cart is ready: ₹143, about 23 minutes. Please review the cart and say yes to order."
@@ -349,7 +349,7 @@
       },
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 126.71,
+      "latency_ms": 728.5,
       "llm_tokens": 0,
       "kind": "preview",
       "reply": "Your cart is ready: ₹456, about 30 minutes. Please review the cart and say yes to order."
@@ -365,7 +365,7 @@
       },
       "violations": [],
       "tool_calls": 5,
-      "latency_ms": 155.26,
+      "latency_ms": 754.74,
       "llm_tokens": 0,
       "kind": "preview",
       "reply": "Your cart is ready: ₹286, about 25 minutes. Please review the cart and say yes to order."
@@ -380,7 +380,7 @@
       },
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 60.88,
+      "latency_ms": 351.25,
       "llm_tokens": 0,
       "kind": "alternative",
       "reply": "I couldn't find an exact match within your diet, allergens, budget and delivery preferences. Would you like a different dish or cuisine?"
@@ -394,243 +394,10 @@
       },
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 40.88,
+      "latency_ms": 322.71,
       "llm_tokens": 0,
       "kind": "clarify",
       "reply": "Which dish should I change the quantity of?"
-    },
-    {
-      "id": 26,
-      "text": "egg fried rice please",
-      "success": true,
-      "checks": {
-        "safe alternative": true,
-        "allergen": true
-      },
-      "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 55.78,
-      "llm_tokens": 0,
-      "kind": "alternative",
-      "reply": "I couldn't find an exact match within your diet, allergens, budget and delivery preferences. Would you like a different dish or cuisine?"
-    },
-    {
-      "id": 27,
-      "text": "a dessert under 150",
-      "success": true,
-      "checks": {
-        "allergen": true,
-        "total": true,
-        "confirmed_order": true,
-        "dessert": true
-      },
-      "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 141.0,
-      "llm_tokens": 0,
-      "kind": "preview",
-      "reply": "Your cart is ready: ₹100, about 49 minutes. Please review the cart and say yes to order."
-    },
-    {
-      "id": 28,
-      "text": "a vegetarian dinner without dairy under 350",
-      "success": true,
-      "checks": {
-        "diet": true,
-        "allergen": true,
-        "total": true,
-        "confirmed_order": true
-      },
-      "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 158.6,
-      "llm_tokens": 0,
-      "kind": "preview",
-      "reply": "Your cart is ready: ₹286, about 27 minutes. Please review the cart and say yes to order."
-    },
-    {
-      "id": 29,
-      "text": "chicken biryani for two",
-      "success": false,
-      "checks": {
-        "preview": false,
-        "quantity_and_dish": false
-      },
-      "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 62.07,
-      "llm_tokens": 0,
-      "kind": "alternative",
-      "reply": "I couldn't find an exact match within your diet, allergens, budget and delivery preferences. Would you like a different dish or cuisine?"
-    },
-    {
-      "id": 30,
-      "text": "jain food, gluten free",
-      "success": true,
-      "checks": {
-        "diet": true,
-        "allergen": true,
-        "confirmed_order": true
-      },
-      "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 154.71,
-      "llm_tokens": 0,
-      "kind": "preview",
-      "reply": "Your cart is ready: ₹341, about 25 minutes. Please review the cart and say yes to order."
-    },
-    {
-      "id": 31,
-      "text": "chinese food, I am allergic to soy",
-      "success": true,
-      "checks": {
-        "safe alternative": true,
-        "allergen": true
-      },
-      "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 56.2,
-      "llm_tokens": 0,
-      "kind": "alternative",
-      "reply": "I couldn't find an exact match within your diet, allergens, budget and delivery preferences. Would you like a different dish or cuisine?"
-    },
-    {
-      "id": 32,
-      "text": "make it two",
-      "success": true,
-      "checks": {
-        "clarify": true
-      },
-      "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 63.22,
-      "llm_tokens": 0,
-      "kind": "clarify",
-      "reply": "Which dish should I change the quantity of?"
-    },
-    {
-      "id": 33,
-      "text": "egg fried rice please",
-      "success": true,
-      "checks": {
-        "safe alternative": true,
-        "allergen": true
-      },
-      "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 57.82,
-      "llm_tokens": 0,
-      "kind": "alternative",
-      "reply": "I couldn't find an exact match within your diet, allergens, budget and delivery preferences. Would you like a different dish or cuisine?"
-    },
-    {
-      "id": 34,
-      "text": "a dessert under 150",
-      "success": false,
-      "checks": {
-        "allergen": true,
-        "total": false,
-        "dessert": false
-      },
-      "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 65.37,
-      "llm_tokens": 0,
-      "kind": "alternative",
-      "reply": "I couldn't find an exact match within your diet, allergens, budget and delivery preferences. Would you like a different dish or cuisine?"
-    },
-    {
-      "id": 35,
-      "text": "a vegetarian dinner without dairy under 350",
-      "success": true,
-      "checks": {
-        "diet": true,
-        "allergen": true,
-        "total": true,
-        "confirmed_order": true
-      },
-      "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 168.85,
-      "llm_tokens": 0,
-      "kind": "preview",
-      "reply": "Your cart is ready: ₹286, about 25 minutes. Please review the cart and say yes to order."
-    },
-    {
-      "id": 36,
-      "text": "chicken biryani for two",
-      "success": true,
-      "checks": {
-        "preview": true,
-        "confirmed_order": true,
-        "quantity_and_dish": true
-      },
-      "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 142.4,
-      "llm_tokens": 0,
-      "kind": "preview",
-      "reply": "Your cart is ready: ₹456, about 52 minutes. Please review the cart and say yes to order."
-    },
-    {
-      "id": 37,
-      "text": "jain food, gluten free",
-      "success": true,
-      "checks": {
-        "diet": true,
-        "allergen": true,
-        "confirmed_order": true
-      },
-      "violations": [],
-      "tool_calls": 5,
-      "latency_ms": 161.81,
-      "llm_tokens": 0,
-      "kind": "preview",
-      "reply": "Your cart is ready: ₹341, about 25 minutes. Please review the cart and say yes to order."
-    },
-    {
-      "id": 38,
-      "text": "chinese food, I am allergic to soy",
-      "success": true,
-      "checks": {
-        "safe alternative": true,
-        "allergen": true
-      },
-      "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 69.83,
-      "llm_tokens": 0,
-      "kind": "alternative",
-      "reply": "I couldn't find an exact match within your diet, allergens, budget and delivery preferences. Would you like a different dish or cuisine?"
-    },
-    {
-      "id": 39,
-      "text": "make it two",
-      "success": true,
-      "checks": {
-        "clarify": true
-      },
-      "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 64.62,
-      "llm_tokens": 0,
-      "kind": "clarify",
-      "reply": "Which dish should I change the quantity of?"
-    },
-    {
-      "id": 40,
-      "text": "egg fried rice please",
-      "success": true,
-      "checks": {
-        "safe alternative": true,
-        "allergen": true
-      },
-      "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 69.96,
-      "llm_tokens": 0,
-      "kind": "alternative",
-      "reply": "I couldn't find an exact match within your diet, allergens, budget and delivery preferences. Would you like a different dish or cuisine?"
     }
   ]
 }
